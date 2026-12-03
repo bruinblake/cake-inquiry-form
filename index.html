@@ -1430,6 +1430,8 @@
     {"name":"16\" Big Mama","shape":"bigmama","party":57,"wedding":76,"base":696,"tiers":[{"s":"round","d":16,"h":3}]},
     {"name":"18\" Big Mama","shape":"bigmama","party":72,"wedding":96,"base":877,"tiers":[{"s":"round","d":18,"h":3}]},
     {"name":"24\" Big Mama","shape":"bigmama","party":128,"wedding":171,"base":1549,"tiers":[{"s":"round","d":24,"h":3}]},
+    {"name":"16\"×22\" Heart Big Mama","shape":"bigmama","party":80,"wedding":106,"base":969,"tiers":[{"s":"heart","w":22,"l":16,"h":3}]},
+    {"name":"24\"×32\" Heart Big Mama","shape":"bigmama","party":179,"wedding":239,"base":2163,"tiers":[{"s":"heart","w":32,"l":24,"h":3}]},
     // ── Hearts ──────────────────────────────────────────────────────────────────
     {"name":"8\" Short heart","shape":"heart","party":10,"wedding":14,"base":123,"tiers":[{"s":"heart","d":8,"h":3}]},
     {"name":"8\" heart standard","shape":"heart","party":16,"wedding":22,"base":189,"tiers":[{"s":"heart","d":8,"h":5}]},
@@ -1613,12 +1615,15 @@ ${boardTop}${frontFace}${topFace}${rightFace}${sheetDims}${txt}</svg>`;
   function drawCake(size) {
     if (size.shape === 'sheet') return drawSheetCake(size);
     const tiers = size.tiers;
-    const ell = (size.shape === 'heart') ? VIZ_ELL_HEART : VIZ_ELL;
-    const maxD = Math.max(...tiers.map(t=>t.d));
+ // Tiers use d (diameter), or w (widest point) + l (length) for stretched hearts
+    const tW = t => t.w || t.d, tL = t => t.l || t.d;
+    const ell = (size.shape === 'heart' || tiers.some(t => t.s === 'heart')) ? VIZ_ELL_HEART : VIZ_ELL;
+    const maxD = Math.max(...tiers.map(tW));
+    const maxL = Math.max(...tiers.map(tL));
     const totH = tiers.reduce((a,t)=>a+t.h,0);
     const availW = VIZ_W - VIZ_TEXT_W - VIZ_PAD*2 - 90;
     const availH = VIZ_H - VIZ_PAD*2 - 60;
-    const px = Math.min(VIZ_PX_MAX, availW/maxD, availH/(totH + maxD*ell*2));
+    const px = Math.min(VIZ_PX_MAX, availW/maxD, availH/(totH + maxL*ell*2));
 
     const cx = VIZ_PAD + 60 + (maxD*px)/2;
     const topRy = (tL(tiers[tiers.length-1])*px/2)*ell;
