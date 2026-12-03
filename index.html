@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Cake For Breakfast inquiry form — v5: works with Apps Script v4 — bot trap, photo compression, multi-select fix, required checkbox groups -->
+<!-- Cake For Breakfast inquiry form — v6: works with Apps Script v4 — bot trap, photo compression, multi-select fix, required checkbox groups -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1621,8 +1621,8 @@ ${boardTop}${frontFace}${topFace}${rightFace}${sheetDims}${txt}</svg>`;
     const px = Math.min(VIZ_PX_MAX, availW/maxD, availH/(totH + maxD*ell*2));
 
     const cx = VIZ_PAD + 60 + (maxD*px)/2;
-    const topRy = (tiers[tiers.length-1].d*px/2)*ell;
-    const boardRy = (maxD*px/2 + 20)*ell;
+    const topRy = (tL(tiers[tiers.length-1])*px/2)*ell;
+    const boardRy = (maxL*px/2 + 20)*ell;
     // Center the full drawing (top ellipse edge → board bottom + dia arrow+label) in canvas
     const totalDrawnH = topRy + totH*px + boardRy + 34;
     const baseY = (VIZ_H - totalDrawnH) / 2 + topRy + totH*px;
@@ -1632,13 +1632,14 @@ ${boardTop}${frontFace}${topFace}${rightFace}${sheetDims}${txt}</svg>`;
     let y = baseY;
     const geo = [];
     tiers.forEach(t => {
-      const rx = t.d*px/2, ry = rx*ell, hh = t.h*px;
-      geo.push({ t, shape: t.s || 'round', rx, ry, hh, yB: y, yT: y - hh });
+    const rx = tW(t)*px/2, lr = tL(t)*px/2, ry = lr*ell, hh = t.h*px;
+      geo.push({ t, shape: t.s || 'round', rx, lr, ry, hh, yB: y, yT: y - hh });
       y -= hh;
     });
 
     const bot = geo[0];
-    const bR = bot.rx + (bot.shape === 'heart' ? 20 : 16), bRy = bR*ell;
+    const pad = (bot.shape === 'heart' ? 20 : 16);
+    const bR = bot.rx + pad, bRy = (bot.lr + pad)*ell;
     body += `<ellipse cx="${cx}" cy="${baseY}" rx="${bR}" ry="${bRy}" fill="#fff" stroke="#000" stroke-width="1.1"/>`;
 
     geo.forEach(g => {
@@ -1704,7 +1705,8 @@ ${boardTop}${frontFace}${topFace}${rightFace}${sheetDims}${txt}</svg>`;
       // Diameter arrow: sits just below this tier's base ellipse
       // For the bottom tier use baseY + ry, for upper tiers use g.yB + g.ry
       const diaY = (i === 0 ? baseY + g.ry : g.yB + g.ry) + 14;
-      dims += hArrow(cx - g.rx, cx + g.rx, diaY, `${g.t.d}"`);
+      const dimLbl = g.t.w ? `${g.t.w}" wide × ${g.t.l}" long` : `${g.t.d}"`;
+      dims += hArrow(cx - g.rx, cx + g.rx, diaY, dimLbl);
       // Height arrow: staggered right per tier
       const ax = arrowX + i * 24;
       dims += vArrow(ax, g.yT, g.yB, `${g.t.h}"`);
