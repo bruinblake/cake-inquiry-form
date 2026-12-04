@@ -1248,18 +1248,26 @@
         </div>
 
         <div class="card">
-          <div class="card-title">One Last Thing!</div>
+          <div class="card-title">How did you hear about us? <span class="req">*</span></div>
           <div class="field">
-            <label>How did you hear about us? <span class="req">*</span></label>
             <div class="check-group two-col" id="heardGroup">
               <label><input type="checkbox" name="heardAbout" value="Instagram"> Instagram</label>
               <label><input type="checkbox" name="heardAbout" value="Facebook"> Facebook</label>
               <label><input type="checkbox" name="heardAbout" value="Friend / Family"> Friend / Family</label>
               <label><input type="checkbox" name="heardAbout" value="Google"> Google</label>
-              <label><input type="checkbox" name="heardAbout" value="Saw your little truck!"> Saw your little truck!</label>
+              <label><input type="checkbox" name="heardAbout" value="ChatGPT / Claude"> ChatGPT / Claude</label>
               <label><input type="checkbox" name="heardAbout" value="Other"> Other</label>
             </div>
           </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title" style="margin-bottom:12px;">Stay in touch</div>
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.88rem;color:var(--brown-light);line-height:1.5;">
+            <input type="checkbox" name="mailingList" id="mailingListCheck" value="yes"
+              style="margin-top:3px;width:16px;height:16px;flex-shrink:0;accent-color:var(--brown);cursor:pointer;">
+            <span>I'd like the occasional email to hear about holiday offerings and what's happening in store (unsubscribe anytime).</span>
+          </label>
         </div>
 
         <div class="submit-wrap">
@@ -2206,6 +2214,8 @@ ${body}${dims}${txt}</svg>`;
     });
     // Apps Script expects "heardAboutUs"
     if ('heardAbout' in payload) { payload.heardAboutUs = payload.heardAbout; delete payload.heardAbout; }
+    // Unchecked checkboxes don't appear in FormData — default to "no"
+    if (!payload.mailingList) payload.mailingList = "no";
     payload._elapsed = Date.now() - FORM_LOADED_AT;
 
     // If delivery address is empty (user typed but didn't select a suggestion), grab pac text
