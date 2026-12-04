@@ -1703,6 +1703,14 @@ ${boardTop}${frontFace}${topFace}${rightFace}${sheetDims}${txt}</svg>`;
     }
 
     // Helper: vertical double-arrow from (x,y1) to (x,y2) with label to right
+    function vArrow(x, y1, y2, lbl) {
+      const my = (y1+y2)/2;
+      return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${DC}" stroke-width="1.2"/>`
+           + `<polygon points="${x},${y1} ${x-AH/2},${y1+AH} ${x+AH/2},${y1+AH}" fill="${DC}"/>`
+           + `<polygon points="${x},${y2} ${x-AH/2},${y2-AH} ${x+AH/2},${y2-AH}" fill="${DC}"/>`
+           + `<text x="${x+10}" y="${my+5}" text-anchor="start" font-size="15" font-weight="600" fill="${DC}">${lbl}</text>`;
+    }
+
     // Angled double-arrow (back point → front point) with the label on the LEFT,
     // so a depth dimension reads as going into the page
     function slantArrowL(xTop, y1, xBot, y2, lbl) {
